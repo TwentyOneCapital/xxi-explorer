@@ -1,2 +1,11 @@
+# XXI Explorer: only the home page is meant for search engines. Address,
+# transaction and block pages are generated on demand from the live chain, so
+# crawling them is expensive for the server and adds nothing to search results.
+# The page's scripts, styles and share image stay open so link previews and
+# the rendered home page still work.
 User-agent: *
-Allow: /
+Allow: /$
+Allow: /resources/
+Allow: /*.js$
+Allow: /*.css$
+Disallow: /
