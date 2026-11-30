@@ -1,4 +1,8 @@
 <ng-container *ngIf="{ val: network$ | async } as network">
+@if (env.customize?.enterprise === 'twentyone') {
+  <!-- Twenty One: the genesis-block terrain as one fixed layer behind the whole app. -->
+  <app-ascii-field class="ascii-field--backdrop" variant="backdrop"></app-ascii-field>
+}
 <header *ngIf="headerVisible" class="sticky-header">
 
   <nav class="navbar navbar-expand-md navbar-dark">

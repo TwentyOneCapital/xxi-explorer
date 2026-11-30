@@ -106,6 +106,7 @@ import { ToggleComponent } from '@app/shared/components/toggle/toggle.component'
 import { GeolocationComponent } from '@app/shared/components/geolocation/geolocation.component';
 import { TestnetAlertComponent } from '@app/shared/components/testnet-alert/testnet-alert.component';
 import { GlobalFooterComponent } from '@app/shared/components/global-footer/global-footer.component';
+import { AsciiFieldComponent } from '@app/shared/components/ascii-field/ascii-field.component';
 import { MempoolErrorComponent } from '@app/shared/components/mempool-error/mempool-error.component';
 import { AccelerationsListComponent } from '@components/acceleration/accelerations-list/accelerations-list.component';
 import { PendingStatsComponent } from '@components/acceleration/pending-stats/pending-stats.component';
@@ -232,6 +233,7 @@ import { GithubLogin } from '@components/github-login.component/github-login.com
     GeolocationComponent,
     TestnetAlertComponent,
     GlobalFooterComponent,
+    AsciiFieldComponent,
     CalculatorComponent,
     BitcoinsatoshisPipe,
     BlockViewComponent,
@@ -385,6 +387,7 @@ import { GithubLogin } from '@components/github-login.component/github-login.com
     TestnetAlertComponent,
     PreviewTitleComponent,
     GlobalFooterComponent,
+    AsciiFieldComponent,
     MempoolErrorComponent,
     AccelerationsListComponent,
     AccelerationStatsComponent,
