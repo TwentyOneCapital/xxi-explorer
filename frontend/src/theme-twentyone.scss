@@ -9,6 +9,7 @@
 @font-face { font-family: 'IBM Plex Mono'; src: url('/resources/twentyone/fonts/IBMPlexMono-400.woff2') format('woff2'); font-weight: 400; font-display: swap; }
 @font-face { font-family: 'IBM Plex Mono'; src: url('/resources/twentyone/fonts/IBMPlexMono-500.woff2') format('woff2'); font-weight: 500; font-display: swap; }
 @font-face { font-family: 'Newsreader'; src: url('/resources/twentyone/fonts/Newsreader-400-700.woff2') format('woff2'); font-weight: 400 700; font-display: swap; }
+@font-face { font-family: 'Newsreader'; src: url('/resources/twentyone/fonts/Newsreader-400-700-italic.woff2') format('woff2'); font-weight: 400 700; font-style: italic; font-display: swap; }
 
 
 /* Theme */
@@ -167,3 +168,107 @@ footer .enterprise-logo { height: 30px !important; width: auto; }
 /* 3D block sides are hard-coded navy upstream; use warm neutrals instead */
 .bitcoin-block::after { background-color: #2A2824 !important; }
 .bitcoin-block::before { background-color: #1B1917 !important; }
+
+/* ============================================================
+   Visual identity, from twentyonecapital.com (css/site.css) and the
+   investor dashboard (app/static/css/dashboard.css), dark register.
+   Rules carried over: letter-spacing normal · accent small and scarce ·
+   1px rules · 0–4px radius on panels, 8px on buttons and inputs ·
+   decoration never sits under data and never runs without motion consent.
+   ============================================================ */
+:root {
+  --serif: 'Newsreader', Georgia, 'Times New Roman', serif;
+  --sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  --ink-2: #A8A49B;
+  --line: #2A2824;
+  --line-strong: #7A766C;
+  --accent-deep: #F08A4B;
+  --select: #53331C;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* The page sits on the site's dark paper, not mempool's near-black, so cards
+   (#1B1917, the site's surface) read as one step up, as they do there. */
+body {
+  background-color: var(--bg);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* The site's glow: its heroes carry a radial ember wash at 14%, fading to
+   nothing a little past the middle. As on the dashboard it sits behind the top
+   of the page and is gone before the figures, fixed in pixels so a long page
+   does not stretch it. */
+body {
+  background-image: radial-gradient(ellipse 70% 100% at 82% 0,
+    color-mix(in srgb, var(--primary) 14%, transparent), transparent 55%);
+  background-size: 100% 560px;
+  background-repeat: no-repeat;
+}
+@media print { body { background-image: none; } }
+
+::selection { background: var(--select); color: var(--fg); }
+:focus-visible { outline: 2px solid var(--accent-deep); outline-offset: 3px; border-radius: 2px; }
+
+/* Type: Newsreader for headings (500, normal tracking), Inter for UI, Plex Mono
+   with tabular figures for hashes, amounts and dates. */
+h1, h2, h3, h4, .card-title { font-family: var(--serif); font-weight: 500; letter-spacing: normal; text-wrap: balance; }
+h1 { line-height: 1.1; }
+em, i.serif { font-family: var(--serif); font-style: italic; }
+code, pre, kbd, samp, .monospace, .txid, .address-link, .hash, .symbol, .fiat, .difficulty-stats, .block-height {
+  font-variant-numeric: tabular-nums;
+}
+code, pre, kbd, samp { font-family: var(--mono); }
+
+/* Widget titles become the site's eyebrows: mono, sentence case, the deep
+   accent, led by an 18px ember rule. */
+body .dashboard-container .main-title {
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  font-family: var(--mono); font-size: 0.8125rem; font-weight: 400;
+  text-transform: none; letter-spacing: normal;
+  color: var(--accent-deep);
+}
+body .dashboard-container .main-title::before {
+  content: ''; width: 18px; height: 2px; background: var(--primary); flex: none;
+}
+
+/* Rules and radii. */
+.card, .box { border-color: var(--line); }
+hr { border-top-color: var(--line); }
+.table td, .table th { border-color: var(--line); }
+.btn { border-radius: 8px; }
+.form-control, .input-group-text, .custom-select { border-radius: 8px; }
+.input-group > .form-control:not(:last-child), .input-group > .input-group-prepend > .btn,
+.input-group > .input-group-append:not(:last-child) > .btn { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.input-group > .input-group-append > .btn, .input-group > .form-control:not(:first-child) { border-top-left-radius: 0; border-bottom-left-radius: 0; }
+.badge { border-radius: 2px; font-family: var(--mono); font-weight: 400; }
+
+/* Links: quiet hairline underline on hover, as on the site. */
+a:hover { text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
+
+/* ---------- ASCII hash field (AsciiFieldComponent) ----------
+   The genesis-block terrain as the app's backdrop: one fixed layer, one
+   stacking step below the page (z-index -1 paints it over the body's glow and
+   under every in-flow element), so it shows in the margins and the gaps and
+   the cards sit on it as solid panels. It rises from the foot of the window,
+   is masked away before the header, and prints as nothing. */
+.ascii-field { position: absolute; left: 0; right: 0; }
+.ascii-field--backdrop {
+  position: fixed; inset: 0; z-index: -1;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 70px, rgba(0,0,0,.35) 30%, #000 62%);
+  mask-image: linear-gradient(to bottom, transparent 70px, rgba(0,0,0,.35) 30%, #000 62%);
+}
+@media print { .ascii-field { display: none; } }
+
+/* Cards become the site's surface, one step up from the paper, and opaque, so
+   figures never sit on the field. */
+body .card, body .dashboard-container .card, .box { background-color: var(--box-bg); }
+
+/* The terrain stays at the foot of the window on every page, down to the very
+   end: the footer is transparent and sits on it like the cards' copy does. */
+app-global-footer footer { margin-top: 96px; background: transparent !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; }
+}
