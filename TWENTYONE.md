@@ -26,7 +26,7 @@ small so that upstream releases merge cleanly.
 | About page | `components/about/`: replaced with Twenty One's page: what the explorer is, the AGPL notices (copyright, no warranty, license, third-party licenses), the source link and the trademark notices |
 | Redirects | mempool.space's own terms, privacy and trademark pages, the FAQ and the API docs (written as mempool.space) redirect to `/about`; their footer and nav links are hidden |
 | Link previews | `opengraph.service.ts`: every page uses Twenty One's preview image (mempool's per-page cards and render service aren't part of this build) |
-| Dependency patches | Security bumps ahead of upstream (2026-11-19): backend `ws`, `axios`, `mysql2`, `bitcoinjs-lib`, `express`; frontend `@angular/*` to the latest 20.3.x and the `tar` override. Keep these when merging upstream, unless upstream has newer versions |
+| Dependency patches | Security bumps ahead of upstream (2026-11-19, 2026-12-09): backend `ws`, `axios`, `mysql2`, `bitcoinjs-lib`, `express`; frontend `@angular/*` to the latest 20.3.x, `echarts` 5.6, and `overrides` for vulnerable build-tool dependencies (`tar` stays on 7.x: `pacote` breaks on tar 8); frontend image on `nginx:1.30.x-alpine`. Keep these when merging upstream, unless upstream has newer versions |
 
 Runtime settings are in the private `mempool-infra` repository. They point the
 backend at a self-hosted Fulcrum Electrum server and point the `services` API at a small
