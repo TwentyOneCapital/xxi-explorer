@@ -82,7 +82,7 @@
     "bootstrap": "~4.6.2",
     "clipboard": "^2.0.11",
     "domino": "^2.1.6",
-    "echarts": "~5.4.0",
+    "echarts": "~5.6.0",
     "ngx-echarts": "~20.0.2",
     "ngx-infinite-scroll": "^20.0.0",
     "qrcode": "1.5.1",
@@ -113,7 +113,27 @@
     "start-server-and-test": "~2.1.2"
   },
   "overrides": {
-    "tar": "^7.5.21"
+    "axios": "^1.22.0",
+    "cross-spawn": "^7.1.1",
+    "css-what": "^8.1.0",
+    "domutils": "^4.1.2",
+    "glob@^13": "^14.0.9",
+    "http-cache-semantics": "^4.3.0",
+    "http-proxy-middleware@^3": "^3.0.11",
+    "minimatch@^10": "^11.0.12",
+    "msgpackr": "^2.1.4",
+    "open": "^11.0.4",
+    "parse5": "^8.1.1",
+    "qs": "^6.17.2",
+    "tar": "^7.5.24",
+    "terser": "^5.51.4",
+    "undici": "^6.29.2",
+    "uuid@^8": "^11.1.1",
+    "vite": "^7.3.8",
+    "webpack-dev-server": "^5.2.7",
+    "websocket-driver": "^0.8.3",
+    "websocket-extensions": "^0.2.0",
+    "ws@^8": "^8.23.2"
   },
   "scarfSettings": {
     "enabled": false
