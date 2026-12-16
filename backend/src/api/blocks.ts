@@ -36,6 +36,12 @@ import CpfpRepository from '../repositories/CpfpRepository';
 import { parseDATUMTemplateCreator } from '../utils/bitcoin-script';
 import database from '../database';
 import { getBlockFirstSeenFromLogs, getOldestLogTimestampFromLogs, scanLogsForBlocksFirstSeen } from '../utils/file-read';
+import { SharedTaskQueue } from '../utils/shared-task-queue';
+
+// Building the summary of an old block loads every transaction in it, so only a
+// few requested summaries are built at a time.
+const MAX_CONCURRENT_BLOCK_SUMMARIES = 4;
+const MAX_PENDING_BLOCK_SUMMARIES = 16;
 
 class Blocks {
   private blocks: BlockExtended[] = [];
@@ -51,6 +57,8 @@ class Blocks {
   private oldestCoreLogTimestamp: number | undefined | null = undefined;
 
   private mainLoopTimeout: number = 120000;
+
+  private requestedSummaries = new SharedTaskQueue<TransactionClassified[]>(MAX_CONCURRENT_BLOCK_SUMMARIES, MAX_PENDING_BLOCK_SUMMARIES);
 
   constructor() { }
 
@@ -1362,7 +1370,7 @@ class Blocks {
 
   /** @asyncUnsafe */
   public async $getStrippedBlockTransactions(hash: string, skipMemoryCache = false,
-    skipDBLookup = false, cpfpSummary?: CpfpSummary, blockHeight?: number): Promise<TransactionClassified[]>
+    skipDBLookup = false, cpfpSummary?: CpfpSummary, blockHeight?: number, signal?: AbortSignal): Promise<TransactionClassified[]>
   {
     if (skipMemoryCache === false) {
       // Check the memory cache
@@ -1406,7 +1414,7 @@ class Blocks {
       };
       summaryVersion = cpfpSummary.version;
     } else {
-      const txs = (await bitcoinApi.$getTxsForBlock(hash, true)).map(tx => transactionUtils.extendTransaction(tx));
+      const txs = (await bitcoinApi.$getTxsForBlock(hash, true, signal)).map(tx => transactionUtils.extendTransaction(tx));
       summary = this.summarizeBlockTransactions(hash, height || 0, txs);
       summaryVersion = 1;
     }
@@ -1429,9 +1437,30 @@ class Blocks {
     return summary.transactions;
   }
 
+  /**
+   * Block summary for an API request. Blocks in the memory cache are served
+   * directly; anything else goes through a limited queue.
+   *
+   * @param signal aborted when the client disconnects
+   * @throws QueueFullError when too many summaries are already being built
+   * @throws RequestAbandonedError when the client disconnected
+   * @asyncUnsafe
+   */
+  public async $getRequestedBlockSummary(hash: string, signal?: AbortSignal): Promise<TransactionClassified[]> {
+    const cachedSummary = this.getBlockSummaries().find((b) => b.id === hash);
+    if (cachedSummary?.transactions?.length) {
+      return cachedSummary.transactions;
+    }
+    return this.requestedSummaries.run(
+      hash.toLowerCase(),
+      (taskSignal) => this.$getStrippedBlockTransactions(hash, false, false, undefined, undefined, taskSignal),
+      signal,
+    );
+  }
+
   /** @asyncUnsafe */
-  public async $getSingleTxFromSummary(hash: string, txid: string): Promise<TransactionClassified | null> {
-    const txs = await this.$getStrippedBlockTransactions(hash);
+  public async $getSingleTxFromSummary(hash: string, txid: string, signal?: AbortSignal): Promise<TransactionClassified | null> {
+    const txs = await this.$getRequestedBlockSummary(hash, signal);
     return txs.find(tx => tx.txid === txid) || null;
   }
 
