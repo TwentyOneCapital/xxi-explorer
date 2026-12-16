@@ -113,10 +113,12 @@ class BitcoinApi implements AbstractBitcoinApi {
   }
 
   /** @asyncUnsafe */
-  async $getTxsForBlock(hash: string, fallbackToCore = false): Promise<IEsploraApi.Transaction[]> {
+  async $getTxsForBlock(hash: string, fallbackToCore = false, signal?: AbortSignal): Promise<IEsploraApi.Transaction[]> {
     const verboseBlock: IBitcoinApi.VerboseBlock = await this.bitcoindClient.getBlock(hash, 2);
     const transactions: IEsploraApi.Transaction[] = [];
     for (const tx of verboseBlock.tx) {
+      // converting a block looks up every input one by one and can take a minute
+      signal?.throwIfAborted();
       const converted = await this.$convertTransaction(tx, true, false, verboseBlock.confirmations === -1);
       converted.status = {
         confirmed: true,

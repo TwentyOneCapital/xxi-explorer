@@ -20,7 +20,8 @@ import difficultyAdjustment from '../difficulty-adjustment';
 import transactionRepository from '../../repositories/TransactionRepository';
 import rbfCache from '../rbf-cache';
 import { calculateMempoolTxCpfp } from '../cpfp';
-import { handleError } from '../../utils/api';
+import { abortOnDisconnect, handleError } from '../../utils/api';
+import { QueueFullError, RequestAbandonedError } from '../../utils/shared-task-queue';
 import poolsUpdater from '../../tasks/pools-updater';
 import chainTips from '../chain-tips';
 
@@ -28,6 +29,18 @@ const TXID_REGEX = /^[a-f0-9]{64}$/i;
 const BLOCK_HASH_REGEX = /^[a-f0-9]{64}$/i;
 const ADDRESS_REGEX = /^[a-z0-9]{2,120}$/i;
 const SCRIPT_HASH_REGEX = /^([a-f0-9]{2})+$/i;
+
+function handleSummaryError(req: Request, res: Response, e: unknown, message: string): void {
+  if (e instanceof RequestAbandonedError) {
+    return; // nobody is waiting for the response
+  }
+  if (e instanceof QueueFullError) {
+    res.setHeader('Retry-After', '30');
+    handleError(req, res, 503, 'Too many block summaries requested, try again later');
+    return;
+  }
+  handleError(req, res, 500, message);
+}
 
 class BitcoinRoutes {
   public initRoutes(app: Application) {
@@ -369,11 +382,11 @@ class BitcoinRoutes {
       return;
     }
     try {
-      const transactions = await blocks.$getStrippedBlockTransactions(req.params.hash);
+      const transactions = await blocks.$getRequestedBlockSummary(req.params.hash, abortOnDisconnect(res));
       res.setHeader('Expires', new Date(Date.now() + 1000 * 3600 * 24 * 30).toUTCString());
       res.json(transactions);
     } catch (e) {
-      handleError(req, res, 500, 'Failed to get block summary');
+      handleSummaryError(req, res, e, 'Failed to get block summary');
     }
   }
 
@@ -387,7 +400,7 @@ class BitcoinRoutes {
       return;
     }
     try {
-      const transaction = await blocks.$getSingleTxFromSummary(req.params.hash, req.params.txid);
+      const transaction = await blocks.$getSingleTxFromSummary(req.params.hash, req.params.txid, abortOnDisconnect(res));
       if (!transaction) {
         handleError(req, res, 404, `Transaction not found in summary`);
         return;
@@ -395,7 +408,7 @@ class BitcoinRoutes {
       res.setHeader('Expires', new Date(Date.now() + 1000 * 3600 * 24 * 30).toUTCString());
       res.json(transaction);
     } catch (e) {
-      handleError(req, res, 500, 'Failed to get transaction from summary');
+      handleSummaryError(req, res, e, 'Failed to get transaction from summary');
     }
   }
 
